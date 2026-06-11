@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <div class="mis-beden-widget" id="misBedenWidget">
+    <h2>Sütyen Bedeni Bulucu</h2>
+    <p class="mis-description">
+        Doğru sütyen bedeninizi bulmak için öncelikle sütyen tipini seçiniz.
+        Her modelin kalıbı farklı olduğu için hesaplama seçtiğiniz modele göre yapılır.
+    </p>
+
+    <div class="mis-separator"></div>
+
+    <div class="mis-type-list">
+        <button class="mis-type-card" data-type="destekli" onclick="misSelectType('destekli')">
+            <div class="mis-type-image">
+                <img src="https://i.ibb.co/cXFR9YQP/Destekli-Desteksiz.png" alt="Destekli Desteksiz Sütyen">
+            </div>
+            <span>Destekli / Desteksiz</span>
+        </button>
+
+        <button class="mis-type-card" data-type="hayalet" onclick="misSelectType('hayalet')">
+            <div class="mis-type-image">
+                <img src="https://i.ibb.co/QvfwCzzD/HAYALET.png" alt="Hayalet Sütyen">
+            </div>
+            <span>Hayalet</span>
+        </button>
+
+        <button class="mis-type-card" data-type="toparlayici" onclick="misSelectType('toparlayici')">
+            <div class="mis-type-image">
+                <img src="https://i.ibb.co/ch1yzWDV/Toparlay-c.png" alt="Toparlayıcı Sütyen">
+            </div>
+            <span>Toparlayıcı</span>
+        </button>
+    </div>
+
+    <div class="mis-screen" id="misCalcScreen">
+        <div class="mis-calc-panel">
+            <h2 id="misSelectedTitle">Sütyen Bedeni Hesaplama</h2>
+            <p class="mis-description">
+                Ölçülerinizi seçiniz. Sonuç seçtiğiniz sütyen tipine göre hesaplanır.
+            </p>
+
+            <div class="mis-separator"></div>
+
+            <div class="mis-step-section">
+                <div class="mis-step-header">
+                    <span class="mis-step-number">1</span>
+                    <h3>Sırt Ölçüsü Nasıl Alınır?</h3>
+                </div>
+
+                <p class="mis-step-text">
+                    Mezurayı sırtınızdan hizalayarak iki kolunuzun altından geçirin ve göğüs altınızı çevreleyin.
+                </p>
+
+                <div class="mis-slider-wrapper">
+                    <label class="mis-slider-title">Sırt Ölçünüzü Seçiniz</label>
+                    <div class="mis-slider-value"><span id="misSirtVal">68</span> cm</div>
+
+                    <input type="range" id="misSirtSlider" min="68" max="102" value="68" step="1" oninput="misUpdateValues()">
+
+                    <div class="mis-range-labels">
+                        <span id="misSirtMinText">68 cm</span>
+                        <span id="misSirtMaxText">102 cm</span>
+                    </div>
+
+                    <div class="mis-preview-info">
+                        Muhtemel Ana Beden:
+                        <strong id="misPreviewBand">70</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mis-step-section">
+                <div class="mis-step-header">
+                    <span class="mis-step-number">2</span>
+                    <h3>Göğüs Ölçüsü Nasıl Alınır?</h3>
+                </div>
+
+                <p class="mis-step-text">
+                    Mezurayı sırtınızdan göğsünüzün en dolgun noktasına doğru yatay şekilde çevreleyerek ölçünüzü alın.
+                </p>
+
+                <div class="mis-slider-wrapper">
+                    <label class="mis-slider-title">Göğüs Ölçünüzü Seçiniz</label>
+                    <div class="mis-slider-value"><span id="misGogusVal">84</span> cm</div>
+
+                    <input type="range" id="misGogusSlider" min="84" max="120" value="84" step="1" oninput="misUpdateValues()">
+
+                    <div class="mis-range-labels">
+                        <span id="misGogusMinText">84 cm</span>
+                        <span id="misGogusMaxText">120 cm</span>
+                    </div>
+
+                    <div class="mis-preview-info">
+                        Muhtemel Kap:
+                        <strong id="misPreviewCup">B</strong>
+                    </div>
+                </div>
+            </div>
+
+            <button class="mis-calc-btn" onclick="misCalculateSize()">Hesapla</button>
+
+            <div id="misResultBox" class="mis-result-box">
+                <div class="mis-result-label">Önerilen Bedeniniz</div>
+                <strong id="misResultText">-</strong>
+                <p id="misResultNote"></p>
+
+                <button class="mis-secondary-btn" onclick="misResetResult()">Ölçüleri Düzenle</button>
+                <button class="mis-secondary-btn" onclick="misClearSelection()">Farklı Sütyen Tipi Seç</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.mis-beden-widget {
+    max-width: 980px;
+    margin: 24px auto;
+    padding: 28px;
+    background: linear-gradient(180deg, #fff 0%, #fdfafb 100%);
+    border-radius: 18px;
+    font-family: Arial, Helvetica, sans-serif;
+    box-shadow:
+        0 14px 36px rgba(209, 98, 120, 0.10),
+        0 4px 12px rgba(0, 0, 0, 0.04);
+    border: 1px solid #f3e5e8;
+    color: #4a4a4a;
+    box-sizing: border-box;
+}
+
+.mis-beden-widget * {
+    box-sizing: border-box;
+}
+
+.mis-beden-widget h2 {
+    text-align: center;
+    color: #d16278;
+    font-size: 24px;
+    line-height: 1.25;
+    margin: 0 0 10px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+}
+
+.mis-description {
+    text-align: center;
+    font-size: 13px;
+    color: #777;
+    line-height: 1.6;
+    margin: 0 0 20px;
+}
+
+.mis-separator {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #f1dbdf, transparent);
+    margin: 22px 0;
+}
+
+.mis-type-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.mis-type-card {
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #f0d6dc;
+    background: #fff;
+    border-radius: 16px;
+    padding: 14px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.25s ease;
+    box-shadow: 0 4px 12px rgba(209, 98, 120, 0.04);
+}
+
+.mis-type-card:hover {
+    border-color: #d16278;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(209, 98, 120, 0.14);
+}
+
+.mis-type-card.mis-type-active {
+    border-color: #d16278;
+    box-shadow: 0 10px 26px rgba(209, 98, 120, 0.18);
+    background: #fff8fa;
+}
+
+.mis-type-card.mis-type-active::after {
+    content: "Seçildi";
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: #d16278;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 5px 8px;
+    border-radius: 999px;
+}
+
+.mis-type-image {
+    width: 100%;
+    height: 220px;
+    background: #fdfafb;
+    border-radius: 13px;
+    margin-bottom: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.mis-type-image img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.mis-type-card span {
+    display: block;
+    color: #d16278;
+    font-size: 15px;
+    font-weight: 900;
+    line-height: 1.3;
+}
+
+.mis-screen {
+    display: none;
+}
+
+.mis-screen-active {
+    display: block;
+}
+
+.mis-calc-panel {
+    max-width: 560px;
+    margin: 28px auto 0;
+    padding: 24px;
+    background: #fff;
+    border: 1px solid #f0d6dc;
+    border-radius: 18px;
+    box-shadow: 0 10px 26px rgba(209, 98, 120, 0.10);
+}
+
+.mis-step-section {
+    margin-bottom: 26px;
+}
+
+.mis-step-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 9px;
+}
+
+.mis-step-number {
+    background: linear-gradient(135deg, #d16278, #c14e66);
+    color: #fff;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 13px;
+    margin-right: 10px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 10px rgba(209, 98, 120, 0.25);
+}
+
+.mis-step-header h3 {
+    font-size: 15px;
+    margin: 0;
+    color: #d16278;
+    font-weight: 800;
+}
+
+.mis-step-text {
+    font-size: 12.5px;
+    color: #666;
+    line-height: 1.55;
+    margin-bottom: 15px;
+}
+
+.mis-slider-wrapper {
+    background: #fff;
+    padding: 17px;
+    border-radius: 14px;
+    border: 1px solid #f0e2e4;
+    text-align: center;
+    box-shadow: 0 6px 18px rgba(209, 98, 120, 0.06);
+}
+
+.mis-slider-title {
+    display: block;
+    font-size: 13px;
+    color: #d16278;
+    font-style: italic;
+    margin-bottom: 6px;
+}
+
+.mis-slider-value {
+    font-size: 26px;
+    font-weight: 800;
+    color: #3f3f3f;
+    margin-bottom: 12px;
+}
+
+.mis-slider-wrapper input[type=range] {
+    -webkit-appearance: none;
+    width: 100%;
+    background: transparent;
+    margin: 10px 0;
+}
+
+.mis-slider-wrapper input[type=range]:focus {
+    outline: none;
+}
+
+.mis-slider-wrapper input[type=range]::-webkit-slider-runnable-track {
+    width: 100%;
+    height: 7px;
+    cursor: pointer;
+    background: linear-gradient(90deg, #e7cdd3, #d16278);
+    border-radius: 999px;
+}
+
+.mis-slider-wrapper input[type=range]::-webkit-slider-thumb {
+    height: 24px;
+    width: 24px;
+    border-radius: 50%;
+    background: #d16278;
+    cursor: pointer;
+    -webkit-appearance: none;
+    margin-top: -8.5px;
+    border: 3px solid #fff;
+    box-shadow: 0 3px 10px rgba(209, 98, 120, 0.38);
+}
+
+.mis-slider-wrapper input[type=range]::-moz-range-track {
+    width: 100%;
+    height: 7px;
+    cursor: pointer;
+    background: linear-gradient(90deg, #e7cdd3, #d16278);
+    border-radius: 999px;
+}
+
+.mis-slider-wrapper input[type=range]::-moz-range-thumb {
+    height: 24px;
+    width: 24px;
+    border-radius: 50%;
+    background: #d16278;
+    cursor: pointer;
+    border: 3px solid #fff;
+    box-shadow: 0 3px 10px rgba(209, 98, 120, 0.38);
+}
+
+.mis-range-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #999;
+    margin-top: 5px;
+}
+
+.mis-preview-info {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    padding: 7px 12px;
+    background: #fff8fa;
+    border: 1px solid #f1d7dd;
+    border-radius: 999px;
+    font-size: 12.5px;
+    color: #777;
+}
+
+.mis-preview-info strong {
+    color: #d16278;
+    font-weight: 900;
+}
+
+.mis-calc-btn {
+    width: 100%;
+    padding: 15px;
+    background: #d16278;
+    border: 1px solid #d16278;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 800;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-shadow: 0 8px 20px rgba(209, 98, 120, 0.22);
+}
+
+.mis-calc-btn:hover {
+    background: #c14e66;
+    border-color: #c14e66;
+    transform: translateY(-1px);
+}
+
+.mis-result-box {
+    display: none;
+    margin-top: 20px;
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #f0d6dc;
+    color: #4a4a4a;
+    text-align: center;
+    border-radius: 16px;
+}
+
+.mis-result-box.mis-result-success {
+    display: block;
+    background: linear-gradient(180deg, #fff 0%, #fff8fa 100%);
+    border-color: #efcfd6;
+    box-shadow: 0 10px 24px rgba(209, 98, 120, 0.12);
+}
+
+.mis-result-box.mis-result-error {
+    display: block;
+    background: #fff5f6;
+    border-color: #ffcdd2;
+}
+
+.mis-result-label {
+    font-size: 13px;
+    color: #777;
+    margin-bottom: 6px;
+}
+
+.mis-result-box strong {
+    display: block;
+    font-size: 42px;
+    color: #d16278;
+    font-weight: 900;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+
+.mis-result-box p {
+    font-size: 13px;
+    color: #666;
+    line-height: 1.55;
+    margin: 8px 0 15px;
+}
+
+.mis-secondary-btn {
+    width: 100%;
+    padding: 12px;
+    margin-top: 8px;
+    background: #fff;
+    border: 1px solid #ead2d7;
+    color: #d16278;
+    font-size: 13px;
+    font-weight: 800;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.mis-secondary-btn:hover {
+    background: #fdf0f3;
+    border-color: #d16278;
+}
+
+@media (max-width: 768px) {
+    .mis-beden-widget {
+        max-width: 100%;
+        margin: 12px;
+        padding: 20px;
+    }
+
+    .mis-type-list {
+        grid-template-columns: 1fr;
+    }
+
+    .mis-type-image {
+        height: 210px;
+    }
+
+    .mis-calc-panel {
+        padding: 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .mis-beden-widget h2 {
+        font-size: 21px;
+    }
+
+    .mis-slider-value {
+        font-size: 25px;
+    }
+
+    .mis-result-box strong {
+        font-size: 38px;
+    }
+}
+</style>
+
+<script>
+let misSelectedType = null;
+
+const misBraTables = {
+    destekli: {
+        title: "Destekli / Desteksiz Sütyen",
+        sirtMin: 68,
+        sirtMax: 102,
+        gogusMin: 84,
+        gogusMax: 120,
+        defaultSirt: 68,
+        defaultGogus: 84,
+        rows: [
+            { size: "70", underMin: 68, underMax: 72, cups: [
+                { cup: "B", bustMin: 84, bustMax: 85 },
+                { cup: "C", bustMin: 86, bustMax: 87 },
+                { cup: "D", bustMin: 88, bustMax: 90 }
+            ]},
+            { size: "75", underMin: 73, underMax: 77, cups: [
+                { cup: "B", bustMin: 89, bustMax: 90 },
+                { cup: "C", bustMin: 91, bustMax: 92 },
+                { cup: "D", bustMin: 93, bustMax: 95 }
+            ]},
+            { size: "80", underMin: 78, underMax: 82, cups: [
+                { cup: "B", bustMin: 94, bustMax: 95 },
+                { cup: "C", bustMin: 96, bustMax: 97 },
+                { cup: "D", bustMin: 98, bustMax: 100 }
+            ]},
+            { size: "85", underMin: 83, underMax: 87, cups: [
+                { cup: "B", bustMin: 99, bustMax: 100 },
+                { cup: "C", bustMin: 101, bustMax: 102 },
+                { cup: "D", bustMin: 103, bustMax: 105 }
+            ]},
+            { size: "90", underMin: 88, underMax: 92, cups: [
+                { cup: "B", bustMin: 104, bustMax: 105 },
+                { cup: "C", bustMin: 106, bustMax: 107 },
+                { cup: "D", bustMin: 108, bustMax: 110 }
+            ]},
+            { size: "95", underMin: 93, underMax: 97, cups: [
+                { cup: "B", bustMin: 109, bustMax: 110 },
+                { cup: "C", bustMin: 111, bustMax: 112 },
+                { cup: "D", bustMin: 113, bustMax: 115 }
+            ]},
+            { size: "100", underMin: 98, underMax: 102, cups: [
+                { cup: "B", bustMin: 114, bustMax: 115 },
+                { cup: "C", bustMin: 116, bustMax: 117 },
+                { cup: "D", bustMin: 118, bustMax: 120 }
+            ]}
+        ]
+    },
+
+    hayalet: {
+        title: "Hayalet Sütyen",
+        sirtMin: 61,
+        sirtMax: 76,
+        gogusMin: 70,
+        gogusMax: 84,
+        defaultSirt: 61,
+        defaultGogus: 70,
+        rows: [
+            { size: "75", underMin: 61, underMax: 64, cups: [
+                { cup: "B", bustMin: 70, bustMax: 73 }
+            ]},
+            { size: "80", underMin: 65, underMax: 68, cups: [
+                { cup: "B", bustMin: 74, bustMax: 75 }
+            ]},
+            { size: "85", underMin: 69, underMax: 72, cups: [
+                { cup: "B", bustMin: 76, bustMax: 79 }
+            ]},
+            { size: "90", underMin: 73, underMax: 76, cups: [
+                { cup: "B", bustMin: 80, bustMax: 84 }
+            ]}
+        ]
+    },
+
+    toparlayici: {
+        title: "Toparlayıcı Sütyen",
+        sirtMin: 70,
+        sirtMax: 86,
+        gogusMin: 84,
+        gogusMax: 100,
+        defaultSirt: 70,
+        defaultGogus: 84,
+        rows: [
+            { size: "85", underMin: 70, underMax: 74, cups: [
+                { cup: "C", bustMin: 84, bustMax: 87 }
+            ]},
+            { size: "90", underMin: 75, underMax: 78, cups: [
+                { cup: "C", bustMin: 88, bustMax: 91 }
+            ]},
+            { size: "95", underMin: 79, underMax: 82, cups: [
+                { cup: "C", bustMin: 92, bustMax: 95 }
+            ]},
+            { size: "100", underMin: 83, underMax: 86, cups: [
+                { cup: "C", bustMin: 96, bustMax: 100 }
+            ]}
+        ]
+    }
+};
+
+function misSelectType(type) {
+    misSelectedType = type;
+
+    const table = misBraTables[type];
+
+    document.querySelectorAll(".mis-type-card").forEach(function(card) {
+        card.classList.remove("mis-type-active");
+    });
+
+    const activeCard = document.querySelector('.mis-type-card[data-type="' + type + '"]');
+    if (activeCard) {
+        activeCard.classList.add("mis-type-active");
+    }
+
+    document.getElementById("misSelectedTitle").innerText = table.title + " Bedeni Hesaplama";
+
+    const sirtSlider = document.getElementById("misSirtSlider");
+    const gogusSlider = document.getElementById("misGogusSlider");
+
+    sirtSlider.min = table.sirtMin;
+    sirtSlider.max = table.sirtMax;
+    sirtSlider.value = table.defaultSirt;
+
+    gogusSlider.min = table.gogusMin;
+    gogusSlider.max = table.gogusMax;
+    gogusSlider.value = table.defaultGogus;
+
+    document.getElementById("misSirtMinText").innerText = table.sirtMin + " cm";
+    document.getElementById("misSirtMaxText").innerText = table.sirtMax + " cm";
+    document.getElementById("misGogusMinText").innerText = table.gogusMin + " cm";
+    document.getElementById("misGogusMaxText").innerText = table.gogusMax + " cm";
+
+    document.getElementById("misCalcScreen").classList.add("mis-screen-active");
+
+    misUpdateValues();
+
+    setTimeout(function() {
+        document.getElementById("misCalcScreen").scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    }, 100);
+}
+
+function misUpdateValues() {
+    const sirt = Number(document.getElementById("misSirtSlider").value);
+    const gogus = Number(document.getElementById("misGogusSlider").value);
+
+    document.getElementById("misSirtVal").innerText = sirt;
+    document.getElementById("misGogusVal").innerText = gogus;
+
+    const previewBand = document.getElementById("misPreviewBand");
+    const previewCup = document.getElementById("misPreviewCup");
+
+    const table = misBraTables[misSelectedType];
+
+    if (table) {
+        const matchedRow = table.rows.find(function(row) {
+            return sirt >= row.underMin && sirt <= row.underMax;
+        });
+
+        if (matchedRow) {
+            previewBand.innerText = matchedRow.size;
+
+            const matchedCup = matchedRow.cups.find(function(cup) {
+                return gogus >= cup.bustMin && gogus <= cup.bustMax;
+            });
+
+            previewCup.innerText = matchedCup ? matchedCup.cup : "-";
+        } else {
+            previewBand.innerText = "-";
+            previewCup.innerText = "-";
+        }
+    }
+
+    misResetResult();
+}
+
+function misCalculateSize() {
+    if (!misSelectedType || !misBraTables[misSelectedType]) {
+        return;
+    }
+
+    const table = misBraTables[misSelectedType];
+    const sirt = Number(document.getElementById("misSirtSlider").value);
+    const gogus = Number(document.getElementById("misGogusSlider").value);
+
+    const matchedRow = table.rows.find(function(row) {
+        return sirt >= row.underMin && sirt <= row.underMax;
+    });
+
+    if (!matchedRow) {
+        misShowError(
+            "Uygun beden bulunamadı.",
+            "Bu sırt ölçüsü seçtiğiniz modelin standart beden aralığı dışında kalıyor."
+        );
+        return;
+    }
+
+    const matchedCup = matchedRow.cups.find(function(cup) {
+        return gogus >= cup.bustMin && gogus <= cup.bustMax;
+    });
+
+    if (!matchedCup) {
+        misShowError(
+            "Uygun beden bulunamadı.",
+            "Bu ölçüler seçtiğiniz modelin standart beden aralığı dışında kalıyor. Lütfen ölçüleri kontrol edin."
+        );
+        return;
+    }
+
+    const resultBox = document.getElementById("misResultBox");
+    const resultText = document.getElementById("misResultText");
+    const resultNote = document.getElementById("misResultNote");
+
+    resultBox.className = "mis-result-box mis-result-success";
+    resultText.innerText = matchedRow.size + matchedCup.cup;
+    resultNote.innerText =
+        "Sırt ölçünüz: " + sirt + " cm | Göğüs ölçünüz: " + gogus +
+        " cm. Bu sonuç seçtiğiniz sütyen tipinin ölçü tablosuna göre önerilmiştir.";
+    setTimeout(function() {
+    document.getElementById("misResultBox").scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+}, 100);    
+}
+
+function misShowError(title, note) {
+    const resultBox = document.getElementById("misResultBox");
+    const resultText = document.getElementById("misResultText");
+    const resultNote = document.getElementById("misResultNote");
+
+    resultBox.className = "mis-result-box mis-result-error";
+    resultText.innerText = title;
+    resultNote.innerText = note;
+}
+
+function misResetResult() {
+    const resultBox = document.getElementById("misResultBox");
+    const resultText = document.getElementById("misResultText");
+    const resultNote = document.getElementById("misResultNote");
+
+    resultBox.className = "mis-result-box";
+    resultText.innerText = "-";
+    resultNote.innerText = "";
+}
+
+function misClearSelection() {
+    misSelectedType = null;
+
+    document.querySelectorAll(".mis-type-card").forEach(function(card) {
+        card.classList.remove("mis-type-active");
+    });
+
+    document.getElementById("misCalcScreen").classList.remove("mis-screen-active");
+    misResetResult();
+
+    document.getElementById("misBedenWidget").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+}
+</script>
+</body>
+</html>
